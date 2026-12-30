@@ -44,7 +44,6 @@
 import { inject } from 'vue'
 import { createResource, createListResource } from 'frappe-ui'
 import { useRouter } from 'vue-router'
-import { userResource } from '../data/user'
 import ThemeButton from '../components/ThemeButton.vue'
 import { moduleName } from '../data/module'
 
@@ -57,11 +56,6 @@ const employee = inject('employee_id')
 const employeeResource = createResource({
   type: 'POST',
   url: 'projectit.api.get_employee_id',
-  makeParams() {
-    return {
-      user_id: userResource.data,
-    }
-  },
   onSuccess(d) {
     employee.name = d
     mobileModules.update({
