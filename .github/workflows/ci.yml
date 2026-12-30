@@ -4,10 +4,12 @@ on:
   push:
     branches:
       - version-15
+      - version-15-hotfix
 
   pull_request:
     branches:
       - version-15
+      - version-15-hotfix
 
 env:
   BRANCH: ${{ github.base_ref || github.ref_name }}
@@ -52,7 +54,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
           check-latest: true
 
       - name: Cache pip
