@@ -72,10 +72,10 @@ import { inject, ref, onMounted, watch } from 'vue'
 import {
   createResource,
   createListResource,
-  toast,
   FeatherIcon,
   Spinner,
 } from 'frappe-ui'
+import { showSuccess } from '../utils/toast'
 import { FileAttachment } from '../composables'
 import ErrorMessage from '../components/ErrorMessage.vue'
 import SelectionList from '../components/SelectionList.vue'
@@ -143,7 +143,7 @@ const employeeCheckInResource = createListResource({
   doctype: 'Employee Checkin',
   insert: {
     onSuccess() {
-      toast.success(
+      showSuccess(
         actionName.value === 'Check-Out' ? 'Checked-In' : 'Checked-Out'
       )
       uploading.value = false
@@ -207,7 +207,7 @@ const timesheet = createListResource({
         cameraMode.value = 'Check-Out'
         caption.value = ''
         showCaption.value = false
-        toast.success('Additional Photo Uploaded')
+        showSuccess('Additional Photo Uploaded')
         timesheet.fetch()
       } else {
         timesheetEntry.value = data

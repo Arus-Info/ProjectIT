@@ -36,7 +36,6 @@
               :options="employeeOptions"
               placeholder="Select..."
               class="w-40"
-              @change="updateInstructions"
             />
           </div>
           <div v-if="employeeInstructionId">
@@ -60,8 +59,9 @@
 <script setup>
 import { useRoute } from 'vue-router'
 import PrimaryButton from '../components/PrimaryButton.vue'
-import { ref, computed } from 'vue'
-import { createListResource, toast, Autocomplete } from 'frappe-ui'
+import { showSuccess } from '../utils/toast'
+import { ref, computed, watch } from 'vue'
+import { createListResource, Autocomplete } from 'frappe-ui'
 
 const route = useRoute()
 
@@ -79,7 +79,7 @@ const employeeInstructionListResource = createListResource({
   setValue: {
     onSuccess() {
       employeeInstructionListResource.fetch()
-      toast.success('Updated')
+      showSuccess('Updated')
     },
   },
 })
@@ -90,6 +90,10 @@ const employeeOptions = computed(() =>
     value: e.name,
   }))
 )
+
+// frappe-ui 0.1.72 (version 15) Autocomplete does not emit 'change', so watch
+// the selection instead. This works on every version.
+watch(employeeInstructionId, updateInstructions)
 
 const projectAllocationInstructionResource = createListResource({
   doctype: 'Project Allocation and Instrucions',
@@ -103,7 +107,7 @@ const projectAllocationInstructionResource = createListResource({
   },
   setValue: {
     onSuccess() {
-      toast.success('Updated')
+      showSuccess('Updated')
     },
   },
 })

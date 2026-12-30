@@ -85,10 +85,10 @@ import {
   createListResource,
   FeatherIcon,
   Dialog,
-  toast,
   Autocomplete,
 } from 'frappe-ui'
 import PrimaryButton from '../components/PrimaryButton.vue'
+import { showSuccess } from '../utils/toast'
 
 const route = useRoute()
 
@@ -136,14 +136,14 @@ const employeeInstructionListResource = createListResource({
     onSuccess() {
       instruction.value = ''
       allocationEmployee.value = null
-      toast.success('Inserted')
+      showSuccess('Inserted')
       employeeResource.fetch()
     },
   },
   delete: {
     onSuccess() {
       instruction.value = ''
-      toast.success('Deleted')
+      showSuccess('Deleted')
       employeeResource.fetch()
     },
     onError(e) {
