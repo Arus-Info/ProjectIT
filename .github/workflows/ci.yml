@@ -82,6 +82,8 @@ jobs:
         run: |
           sudo apt update
           sudo apt-get install mariadb-client
+          # The MariaDB 10.6 service has no TLS, which newer clients require by default
+          printf '[client-mariadb]\nskip-ssl\n' > ~/.my.cnf
 
       - name: Setup
         run: |
