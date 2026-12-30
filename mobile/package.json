@@ -16,7 +16,7 @@
     "firebase": "^11.4.0",
     "frappe-ui": "^0.1.72",
     "vite-plugin-pwa": "^0.14.7",
-    "vue": "^3.5.12",
+    "vue": "^3.5.42",
     "vue-router": "^4.4.5",
     "workbox-core": "^6.6.0",
     "workbox-precaching": "^6.6.0"
@@ -26,14 +26,18 @@
     "ws": ">=8.21.0",
     "dompurify": ">=3.4.11",
     "protobufjs": "^7.6.3",
-    "js-yaml": "^4.2.0"
+    "js-yaml": "^4.2.0",
+    "@grpc/grpc-js": "~1.14.7",
+    "postcss-selector-parser": "^6.1.6"
   },
   "overrides": {
     "@babel/plugin-transform-modules-systemjs": "^7.29.4",
     "ws": ">=8.21.0",
     "dompurify": ">=3.4.11",
     "protobufjs": "^7.6.3",
-    "js-yaml": "^4.2.0"
+    "js-yaml": "^4.2.0",
+    "@grpc/grpc-js": "~1.14.7",
+    "postcss-selector-parser": "^6.1.6"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^4.6.2",
