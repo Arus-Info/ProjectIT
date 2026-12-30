@@ -4,8 +4,8 @@ import frappe
 
 
 @frappe.whitelist()
-def get_employee_id(user_id: str):
-    employee_id = frappe.get_list("Employee", filters={"user_id": user_id}, fields=["name"])
+def get_employee_id():
+    employee_id = frappe.get_list("Employee", filters={"user_id": frappe.session.user}, fields=["name"])
     if employee_id:
         return employee_id[0].name
 
@@ -158,7 +158,7 @@ def get_employee_schedule(date: str, employee_id: str):
 
 @frappe.whitelist()
 def project_with_members(employee_id: str):
-    employee_id = get_employee_id(frappe.session.user)
+    employee_id = get_employee_id()
     if employee_id:
         modules = frappe.get_list(
             "Mobile Module",
@@ -206,7 +206,7 @@ def get_project_list():
 
 @frappe.whitelist()
 def get_modules_for_router():
-    employee_id = get_employee_id(frappe.session.user)
+    employee_id = get_employee_id()
     modules = frappe.get_list(
         "Mobile Module",
         parent_doctype="Employee",
