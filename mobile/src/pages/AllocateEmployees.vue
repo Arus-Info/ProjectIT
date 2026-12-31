@@ -9,33 +9,41 @@
       <div class="text-right">
         <PrimaryButton
           name="+ New"
-          :disabled="showNewAllocation"
+          :disabled="showNewAllocation || !projectInstructionId"
           @click="openNewAllocation"
         ></PrimaryButton>
       </div>
       <div class="pb-3"></div>
+      <p v-if="allocationMissing" class="text-center pb-3">
+        No allocation found for this project
+      </p>
       <div class="pt-2 pb-1 pl-2 pr-2" v-if="showNewAllocation">
         <div class="flex items-center gap-3 bg-white pt-4 pb-2 pl-4">
           <p>Select Employee</p>
-          <select v-model="allocationEmployee" class="w-40">
-            <option :value="e.name" v-for="e in employeeResource.data">
-              {{ e.employee_name }}
-            </option>
-          </select>
+          <Autocomplete
+            v-model="allocationEmployee"
+            :options="employeeOptions"
+            placeholder="Select..."
+            class="w-40"
+          />
         </div>
         <textarea class="w-full" v-model="instruction"></textarea>
         <div class="pt-2 text-center">
           <PrimaryButton
             name="Add"
             @click="add"
-            :disabled="allocationEmployee == ''"
+            :disabled="!allocationEmployee"
             :loading="employeeInstructionListResource.insert.loading"
           ></PrimaryButton>
         </div>
       </div>
       <div v-if="employeeInstructionListResource.data">
         <ul class="pt-5 pl-4 pr-4 pb-4">
-          <li v-for="e in employeeInstructionListResource.data" class="pb-3">
+          <li
+            v-for="e in employeeInstructionListResource.data"
+            :key="e.name"
+            class="pb-3"
+          >
             <div
               class="bg-[#D6E1F9] text-[#4A6BB6] pt-3 pb-3 pl-5 pr-5 rounded-md flex items-center"
             >
@@ -77,20 +85,23 @@
   />
 </template>
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   createResource,
   createListResource,
   FeatherIcon,
   Dialog,
-  toast,
+  Autocomplete,
 } from 'frappe-ui'
 import PrimaryButton from '../components/PrimaryButton.vue'
+import { showSuccess, showError } from '../utils/toast'
+import { getErrorMessage } from '../utils/error'
 
 const route = useRoute()
 
 const projectInstructionId = ref(null)
+const allocationMissing = ref(false)
 
 const employeeInstructionId = ref()
 
@@ -98,7 +109,7 @@ const showNewAllocation = ref(false)
 const showRemove = ref(false)
 
 const instruction = ref('')
-const allocationEmployee = ref('')
+const allocationEmployee = ref(null)
 
 const employeeResource = createResource({
   url: 'projectit.api.get_employee_with_workit',
@@ -107,12 +118,21 @@ const employeeResource = createResource({
   },
 })
 
+const employeeOptions = computed(() =>
+  (employeeResource.data || []).map((e) => ({
+    label: e.employee_name,
+    value: e.name,
+  }))
+)
+
 const projectAllocationInstructionResource = createListResource({
   doctype: 'Project Allocation and Instrucions',
   filters: { project_name: route.params.project_name },
   fields: ['name'],
   auto: true,
   onSuccess(d) {
+    allocationMissing.value = !d.length
+    if (!d.length) return
     projectInstructionId.value = d[0].name
     employeeInstructionListResource.fetch()
   },
@@ -126,31 +146,22 @@ const employeeInstructionListResource = createListResource({
   insert: {
     onSuccess() {
       instruction.value = ''
-      allocationEmployee.value = ''
-      toast({
-        title: 'Success',
-        text: 'Inserted',
-        icon: 'check-circle',
-        position: 'bottom-right',
-        iconClasses: 'text-blue-500',
-      })
+      allocationEmployee.value = null
+      showSuccess('Inserted')
       employeeResource.fetch()
+    },
+    onError(e) {
+      showError(getErrorMessage(e))
     },
   },
   delete: {
     onSuccess() {
       instruction.value = ''
-      toast({
-        title: 'Success',
-        text: 'Deleted',
-        icon: 'check-circle',
-        position: 'bottom-right',
-        iconClasses: 'text-blue-500',
-      })
+      showSuccess('Deleted')
       employeeResource.fetch()
     },
     onError(e) {
-      console.log(e)
+      showError(getErrorMessage(e))
     },
   },
 })
@@ -166,11 +177,12 @@ function remove(ei_name) {
 }
 
 function add() {
+  if (!projectInstructionId.value) return
   employeeInstructionListResource.insert.submit({
     parenttype: 'Project Allocation and Instrucions',
     parentfield: 'allocation',
     parent: projectInstructionId.value,
-    employee: allocationEmployee.value,
+    employee: allocationEmployee.value?.value,
     instructions: instruction.value,
   })
 }

@@ -31,13 +31,11 @@
 </template>
 <script setup>
 import { createResource, Dialog } from 'frappe-ui'
-import { ref, inject } from 'vue'
+import { ref } from 'vue'
 import ListView from '../components/ListView.vue'
-import dayjs from 'dayjs'
 import { get_instructions } from '../data/work_instructions'
 import Instructions from './Instructions.vue'
 
-const employee = inject('employee_id')
 const scheduleHeader = ref(['Project', 'Instructions'])
 const instructions = ref({})
 
@@ -45,21 +43,11 @@ const showInstructions = ref(false)
 
 const scheduleResource = createResource({
   url: 'projectit.api.get_employee_schedule',
-  makeParams() {
-    return {
-      date: dayjs().format('YYYY-MM-DD'),
-      employee_id: employee.name,
-    }
-  },
   auto: true,
 })
 
 function projectSelected(p) {
-  let promise = get_instructions(
-    p.allocation_date,
-    p.project_name,
-    employee.name
-  )
+  let promise = get_instructions(p.project_name)
   promise.then((d) => {
     instructions.value = d
     showInstructions.value = true
