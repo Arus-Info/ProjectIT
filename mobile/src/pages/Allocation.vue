@@ -3,7 +3,11 @@
     <Button variant="outline" @click="collapse">Collapse</Button>
     <Button variant="outline" @click="expand">Expand</Button>
   </div>
-  <div v-for="(p, index) in projectAllocationResource.data" class="pt-3">
+  <div
+    v-for="(p, index) in projectAllocationResource.data"
+    :key="p.project_name"
+    class="pt-3"
+  >
     <div
       :class="[
         'flex gap-3 pt-2 pb-2 pl-3 pr-3 border-2 border-[#D6E1F9]',

@@ -1,4 +1,5 @@
-import { createResource, toast } from 'frappe-ui'
+import { createResource } from 'frappe-ui'
+import { showError } from '../utils/toast'
 
 function getFileReader() {
   const fileReader = new FileReader()
@@ -19,21 +20,16 @@ export class FileAttachment {
         url: 'projectit.api.upload_base64_file',
         onSuccess: (fileDoc) => resolve(fileDoc),
         onError: (error) => {
-          toast({
-            title: 'Error',
-            text: `File upload failed for ${this.fileName}. ${
+          showError(
+            `File upload failed for ${this.fileName}. ${
               error.messages?.[0] || ''
-            }`,
-            icon: 'alert-circle',
-            position: 'bottom-center',
-            iconClasses: 'text-red-500',
-          })
+            }`
+          )
           reject(error)
         },
       })
 
       reader.onload = () => {
-        console.log('Loaded successfully ✅')
         this.fileContents = reader.result.toString().split(',')[1]
 
         uploader.submit({
