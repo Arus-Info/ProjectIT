@@ -7,7 +7,7 @@
         </button>
       </div>
       <div class="flex flex-col items-center justify-around h-full">
-        <div class="flex flex-col items-center gap-3">
+        <div class="flex flex-col items-center gap-3 w-full px-3">
           <div class="circular-image-container">
             <div v-if="cookies.get('user_image')">
               <img
@@ -28,21 +28,19 @@
           <div class="text-xl font-bold">
             {{ cookies.get('full_name') }}
           </div>
-          <div class="bg-white pt-3 pl-2 pr-2 pb-3 rounded-md">
-            <table>
-              <tbody>
-                <tr>
-                  <td>User Id</td>
-                  <td class="text-right font-semibold">
-                    {{ userResource.data }}
-                  </td>
-                </tr>
-                <tr>
-                  <td>Employee Id</td>
-                  <td class="text-right font-semibold">{{ employee.name }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <div
+            class="flex flex-col gap-3 w-full bg-white p-3 rounded-lg text-base"
+          >
+            <div>
+              <div class="text-sm text-gray-600">User Id</div>
+              <div class="mt-1 font-semibold break-words">
+                {{ userResource.data }}
+              </div>
+            </div>
+            <div>
+              <div class="text-sm text-gray-600">Employee Id</div>
+              <div class="mt-1 font-semibold">{{ employee.name }}</div>
+            </div>
           </div>
         </div>
         <div class="flex flex-col gap-3">
