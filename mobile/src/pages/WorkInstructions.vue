@@ -1,6 +1,10 @@
 <template>
   <div>
-    <div v-for="p in projectListResource.data" class="pt-3">
+    <div
+      v-for="p in projectListResource.data"
+      :key="p.project_name"
+      class="pt-3"
+    >
       <div
         class="pl-5 pr-5 pb-2 pt-2 border-2 border-[#B9C8EA] flex flex-row justify-between"
       >

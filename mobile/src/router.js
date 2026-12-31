@@ -44,7 +44,7 @@ let router = createRouter({
 router.beforeEach(async (to, from, next) => {
   let isLoggedIn = session.isLoggedIn
   try {
-    await userResource.Promise
+    await userResource.promise
   } catch (error) {
     isLoggedIn = false
   }

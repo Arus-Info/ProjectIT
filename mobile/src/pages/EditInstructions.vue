@@ -6,7 +6,10 @@
     <div
       class="border-x-2 border-b-2 border-[#B9C8EA] bg-[#F5F8FF] pt-3 pb-3 pl-3 pr-3 rounded-b-lg"
     >
-      <div>
+      <p v-if="allocationMissing" class="text-center">
+        No allocation found for this project
+      </p>
+      <div v-if="!allocationMissing">
         <div class="bg-[#D6E1F9] w-[200px] pt-2 pb-3 pl-5 font-[400]">
           Instructions
         </div>
@@ -24,7 +27,7 @@
           </div>
         </div>
       </div>
-      <div>
+      <div v-if="!allocationMissing">
         <div class="bg-[#D6E1F9] w-[200px] pt-2 pb-3 pl-5 font-[400]">
           Specific Instructions
         </div>
@@ -59,7 +62,8 @@
 <script setup>
 import { useRoute } from 'vue-router'
 import PrimaryButton from '../components/PrimaryButton.vue'
-import { showSuccess } from '../utils/toast'
+import { showSuccess, showError } from '../utils/toast'
+import { getErrorMessage } from '../utils/error'
 import { ref, computed, watch } from 'vue'
 import { createListResource, Autocomplete } from 'frappe-ui'
 
@@ -67,6 +71,7 @@ const route = useRoute()
 
 const projectInstruction = ref('')
 const projectInstructionId = ref('')
+const allocationMissing = ref(false)
 
 const employeeInstruction = ref('')
 const employeeInstructionId = ref(null)
@@ -80,6 +85,9 @@ const employeeInstructionListResource = createListResource({
     onSuccess() {
       employeeInstructionListResource.fetch()
       showSuccess('Updated')
+    },
+    onError(e) {
+      showError(getErrorMessage(e))
     },
   },
 })
@@ -101,6 +109,8 @@ const projectAllocationInstructionResource = createListResource({
   fields: ['work_instruction', 'name'],
   auto: true,
   onSuccess(d) {
+    allocationMissing.value = !d.length
+    if (!d.length) return
     projectInstruction.value = d[0].work_instruction
     projectInstructionId.value = d[0].name
     employeeInstructionListResource.fetch()
@@ -108,6 +118,9 @@ const projectAllocationInstructionResource = createListResource({
   setValue: {
     onSuccess() {
       showSuccess('Updated')
+    },
+    onError(e) {
+      showError(getErrorMessage(e))
     },
   },
 })

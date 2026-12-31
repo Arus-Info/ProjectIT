@@ -1,7 +1,7 @@
 <template>
   <div>
     <ul>
-      <li v-for="d in props.dataList.data" class="pb-3">
+      <li v-for="(d, index) in props.dataList.data" :key="index" class="pb-3">
         <div
           :class="[
             ' pt-3 pb-3 rounded-md',
@@ -10,6 +10,7 @@
               : 'bg-[#D6E1F9] text-[#4A6BB6]',
           ]"
           v-for="(v, k) in d"
+          :key="k"
           @click="handleClick(v)"
         >
           <p class="pl-5">{{ v }}</p>
