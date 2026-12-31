@@ -3,6 +3,7 @@
     <ul class="flex">
       <li
         v-for="t in props.tabs"
+        :key="t"
         @click="tabClicked(t)"
         :class="[
           'pt-2 pb-2 pl-3 pr-4 font-[Inter] first:pl-4 first:rounded-l-lg last:rounded-r-lg last:pr-4',

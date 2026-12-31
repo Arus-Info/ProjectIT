@@ -51,6 +51,7 @@ import { FeatherIcon } from 'frappe-ui'
 import SwapIcon from '../pages/icons/SwapIcon.vue'
 import CameraIcon from '../pages/icons/CameraIcon.vue'
 import PrimaryButton from './PrimaryButton.vue'
+import { showError } from '../utils/toast'
 
 const props = defineProps({
   mode: String,
@@ -101,9 +102,9 @@ function Draw() {
 }
 
 function stopCamera() {
-  const mediaStream = video.value.srcObject
-  const tracks = mediaStream.getTracks()
-  tracks.forEach((track) => track.stop())
+  // There is no stream if the camera was not allowed or has not started yet
+  const mediaStream = video.value?.srcObject
+  mediaStream?.getTracks().forEach((track) => track.stop())
 }
 
 function captureImage() {
@@ -145,11 +146,24 @@ function swapCamera() {
   getCamera()
 }
 
-function getCamera() {
-  navigator.mediaDevices.getUserMedia(constraints.value).then((stream) => {
-    video.value.srcObject = stream
-    video.value.play()
-    animationFrameId = requestAnimationFrame(Draw)
-  })
+async function getCamera() {
+  let stream
+  try {
+    stream = await navigator.mediaDevices.getUserMedia(constraints.value)
+  } catch (error) {
+    showError(
+      'Could not open the camera. Please allow camera access and try again.'
+    )
+    emit('close-event', true)
+    return
+  }
+  // The camera screen was closed while waiting for permission
+  if (!video.value) {
+    stream.getTracks().forEach((track) => track.stop())
+    return
+  }
+  video.value.srcObject = stream
+  video.value.play()
+  animationFrameId = requestAnimationFrame(Draw)
 }
 </script>

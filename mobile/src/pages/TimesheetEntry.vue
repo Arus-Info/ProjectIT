@@ -5,7 +5,7 @@
   <div v-else>
     <div class="pt-7 text-right pr-7" v-if="!showCamera">
       <PrimaryButton
-        @click="showCamera = true"
+        @click="openCamera"
         :disabled="projectName == ''"
         :name="actionName"
       ></PrimaryButton>
@@ -72,10 +72,11 @@ import { inject, ref, onMounted, watch } from 'vue'
 import {
   createResource,
   createListResource,
-  toast,
   FeatherIcon,
   Spinner,
 } from 'frappe-ui'
+import { showSuccess } from '../utils/toast'
+import { getErrorMessage } from '../utils/error'
 import { FileAttachment } from '../composables'
 import ErrorMessage from '../components/ErrorMessage.vue'
 import SelectionList from '../components/SelectionList.vue'
@@ -139,14 +140,24 @@ const timesheetEntry = ref({})
 
 const uploading = ref(false)
 
+// Always stop the spinner on failure, so the user can try again
+function showFailure(error) {
+  uploading.value = false
+  errorMessage.value = getErrorMessage(error)
+  showError.value = true
+}
+
 const employeeCheckInResource = createListResource({
   doctype: 'Employee Checkin',
   insert: {
     onSuccess() {
-      toast.success(
+      showSuccess(
         actionName.value === 'Check-Out' ? 'Checked-In' : 'Checked-Out'
       )
       uploading.value = false
+    },
+    onError(e) {
+      showFailure(e)
     },
   },
 })
@@ -196,8 +207,7 @@ const timesheet = createListResource({
       get_current_location()
     },
     onError(e) {
-      errorMessage.value = e
-      showError.value = true
+      showFailure(e)
     },
   },
   setValue: {
@@ -207,7 +217,7 @@ const timesheet = createListResource({
         cameraMode.value = 'Check-Out'
         caption.value = ''
         showCaption.value = false
-        toast.success('Additional Photo Uploaded')
+        showSuccess('Additional Photo Uploaded')
         timesheet.fetch()
       } else {
         timesheetEntry.value = data
@@ -215,11 +225,12 @@ const timesheet = createListResource({
         cameraMode.value = 'Check-In'
         actionName.value = 'Check-In'
         projectName.value = ''
+        instructions.value = []
+        members.value = []
       }
     },
     onError(e) {
-      errorMessage.value = e
-      showError.value = true
+      showFailure(e)
     },
   },
   onSuccess(data) {
@@ -234,26 +245,16 @@ const timesheet = createListResource({
     }
   },
   onError(e) {
-    errorMessage.value = e
-    showError.value = true
+    showFailure(e)
   },
 })
 
 const projectAllocationResource = createResource({
   url: 'projectit.api.get_project_allocation',
-  makeParams() {
-    return {
-      employee_id: employee.name,
-    }
-  },
 })
 
 function displayInstructions() {
-  let promise = get_instructions(
-    dayjs().format('YYYY-MM-DD'),
-    projectName.value,
-    employee.name
-  )
+  let promise = get_instructions(projectName.value)
   promise.then((d) => {
     instructions.value = d
   })
@@ -285,8 +286,7 @@ const projectResource = createListResource({
     projectId.value = d[0].name
   },
   onError(e) {
-    errorMessage.value = e
-    showError.value = true
+    showFailure(e)
   },
 })
 
@@ -349,6 +349,12 @@ function checkIn() {
   })
 }
 
+// Reset the mode, as it stays on 'Upload' if the upload camera was closed
+function openCamera() {
+  cameraMode.value = actionName.value
+  showCamera.value = true
+}
+
 function openUploadCamera() {
   showCamera.value = true
   cameraMode.value = 'Upload'
@@ -358,7 +364,7 @@ function additionalImage() {
   let note =
     '<br/><p>Additional Photo added at ' +
     dayjs().format('hh:mm:ss A') +
-    (caption.value ? ' with notes : ' + caption.value : ' with on notes') +
+    (caption.value ? ' with notes : ' + caption.value : ' with no notes') +
     '</p>'
   timesheet.setValue.submit({
     name: timesheetDetails.value.name,
@@ -367,7 +373,12 @@ function additionalImage() {
 }
 
 async function checkOut() {
-  await workTimings.fetch()
+  try {
+    await workTimings.fetch()
+  } catch (e) {
+    showFailure(e)
+    return
+  }
   let time_logs = []
   let start_time = dayjs(workTimings.data.start_time, 'HH:mm:ss')
   let end_time = dayjs(workTimings.data.end_time, 'HH:mm:ss')
@@ -408,8 +419,6 @@ async function checkOut() {
       project: projectId.value,
     })
   }
-  instructions.value = []
-  members.value = []
   timesheet.setValue.submit({
     name: timesheetDetails.value.name,
     note:
