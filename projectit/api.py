@@ -11,7 +11,8 @@ def get_employee_id():
 
 
 @frappe.whitelist()
-def get_project_allocation(employee_id: str):
+def get_project_allocation():
+    employee_id = get_employee_id()
     if frappe.has_permission("Project", ptype="read"):
         project_list = frappe.db.sql(
             """
@@ -69,7 +70,7 @@ def upload_base64_file(
             "folder": "Home",
             "file_name": filename,
             "content": file_content,
-            "is_private": 0,
+            "is_private": 1,
         }
     ).insert()
 
@@ -87,7 +88,8 @@ def get_header_info():
 
 
 @frappe.whitelist()
-def get_instructions(project_name: str, employee_id: str):
+def get_instructions(project_name: str):
+    employee_id = get_employee_id()
     if frappe.has_permission("Project", ptype="read"):
         data = frappe.db.sql(
             """
@@ -138,7 +140,8 @@ def get_team_members(project_name: str):
 
 
 @frappe.whitelist()
-def get_employee_schedule(date: str, employee_id: str):
+def get_employee_schedule():
+    employee_id = get_employee_id()
     if frappe.has_permission("Project", ptype="read"):
         project_list = frappe.db.sql(
             """

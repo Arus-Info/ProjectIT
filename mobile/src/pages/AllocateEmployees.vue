@@ -14,6 +14,9 @@
         ></PrimaryButton>
       </div>
       <div class="pb-3"></div>
+      <p v-if="allocationMissing" class="text-center pb-3">
+        No allocation found for this project
+      </p>
       <div class="pt-2 pb-1 pl-2 pr-2" v-if="showNewAllocation">
         <div class="flex items-center gap-3 bg-white pt-4 pb-2 pl-4">
           <p>Select Employee</p>
@@ -36,7 +39,11 @@
       </div>
       <div v-if="employeeInstructionListResource.data">
         <ul class="pt-5 pl-4 pr-4 pb-4">
-          <li v-for="e in employeeInstructionListResource.data" class="pb-3">
+          <li
+            v-for="e in employeeInstructionListResource.data"
+            :key="e.name"
+            class="pb-3"
+          >
             <div
               class="bg-[#D6E1F9] text-[#4A6BB6] pt-3 pb-3 pl-5 pr-5 rounded-md flex items-center"
             >
@@ -85,14 +92,16 @@ import {
   createListResource,
   FeatherIcon,
   Dialog,
-  toast,
   Autocomplete,
 } from 'frappe-ui'
 import PrimaryButton from '../components/PrimaryButton.vue'
+import { showSuccess, showError } from '../utils/toast'
+import { getErrorMessage } from '../utils/error'
 
 const route = useRoute()
 
 const projectInstructionId = ref(null)
+const allocationMissing = ref(false)
 
 const employeeInstructionId = ref()
 
@@ -122,6 +131,8 @@ const projectAllocationInstructionResource = createListResource({
   fields: ['name'],
   auto: true,
   onSuccess(d) {
+    allocationMissing.value = !d.length
+    if (!d.length) return
     projectInstructionId.value = d[0].name
     employeeInstructionListResource.fetch()
   },
@@ -136,18 +147,21 @@ const employeeInstructionListResource = createListResource({
     onSuccess() {
       instruction.value = ''
       allocationEmployee.value = null
-      toast.success('Inserted')
+      showSuccess('Inserted')
       employeeResource.fetch()
+    },
+    onError(e) {
+      showError(getErrorMessage(e))
     },
   },
   delete: {
     onSuccess() {
       instruction.value = ''
-      toast.success('Deleted')
+      showSuccess('Deleted')
       employeeResource.fetch()
     },
     onError(e) {
-      console.log(e)
+      showError(getErrorMessage(e))
     },
   },
 })

@@ -6,17 +6,23 @@
           <td
             class="first:rounded-tl-lg first:border-white last:border-white last:rounded-tr-lg pt-2 pb-2 pl-1 pr-1"
             v-for="h in header"
+            :key="h"
           >
             <p class="text-center text-white font-[600]">{{ h }}</p>
           </td>
         </tr>
-        <tr v-for="line in props.listData.data" class="even:bg-[#F4F8FF]">
+        <tr
+          v-for="(line, index) in props.listData.data"
+          :key="index"
+          class="even:bg-[#F4F8FF]"
+        >
           <td
             :class="[
               'font-[400] pt-2 pb-2 pl-1 ',
               typeof v === 'number' ? 'text-right pr-2' : ' w-max break-words',
             ]"
             v-for="(v, k) in line"
+            :key="k"
           >
             {{ k.includes('date') ? dayjs(v).format('DD/MM/YY') : v }}
           </td>

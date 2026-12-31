@@ -7,7 +7,7 @@
     <div
       class="bg-[#F5F8FF] pt-3 pl-4 border-x-2 border-b-2 rounded-b-md shadow-[0_4px_4px_rgba(0,0,0,0.25)] border-[#B9C8EA]"
     >
-      <div v-for="m in props.members" class="pb-3">
+      <div v-for="(m, index) in props.members" :key="index" class="pb-3">
         <div class="flex gap-4" v-if="m.employee_name">
           <div class="pt-1">
             <div
